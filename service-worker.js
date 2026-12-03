@@ -1,16 +1,1 @@
-const CACHE = 'proofly-shell-v02';
-const CORE = ['./','./index.html','./manifest.webmanifest','./icon.svg'];
-self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE)).then(()=>self.skipWaiting()));
-});
-self.addEventListener('activate', event => {
-  event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
-});
-self.addEventListener('fetch', event => {
-  const req=event.request;
-  if(req.method!=='GET' || new URL(req.url).origin!==self.location.origin) return;
-  event.respondWith(caches.match(req).then(cached=>cached || fetch(req).then(res=>{
-    if(res && res.ok){const copy=res.clone();caches.open(CACHE).then(cache=>cache.put(req,copy));}
-    return res;
-  }).catch(()=>caches.match('./index.html'))));
-});
+const CACHE='proofly-shell-v03';const CORE=['./','./index.html','./manifest.webmanifest','./icon.svg'];self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting())));self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));self.addEventListener('fetch',e=>{const q=e.request;if(q.method!=='GET'||new URL(q.url).origin!==self.location.origin)return;e.respondWith(caches.match(q).then(c=>c||fetch(q).then(r=>{if(r&&r.ok){const cp=r.clone();caches.open(CACHE).then(x=>x.put(q,cp));}return r;}).catch(()=>caches.match('./index.html'))));});
